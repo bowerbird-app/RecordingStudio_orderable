@@ -204,15 +204,13 @@ Each orderable parent gets two tools, because `register_tool` takes one action a
 | `order_<noun>` | `reorder` | Sets the sibling order of the direct children this parent allows. |
 | `move_<noun>` | `move_position` | Moves one direct child to a new index under the same parent. |
 
-The noun is the type token from `RecordingStudioMcp.tool_name`. That helper uses the type's public name on the public API when the registration exists, and otherwise the class name without its namespace. It singularizes the name. `tool_names` and `registrations` are empty until Recording Studio MCP is loaded.
+The noun is the orderable parent's token from `RecordingStudioMcp.tool_name`. That helper uses the type's public name on the public API when the registration exists, and otherwise the class name without its namespace. It singularizes the name. `allows:` does not change the noun, including when it names one child type. The tools are registered on the parent. `Folder` that allows only `Page` gets `order_folder` and `move_folder`. `List` that allows `ListItem` gets `order_list` and `move_list`. `Beta` singularizes to `betum`, so that parent gets `order_betum` and `move_betum`. `tool_names` and `registrations` are empty until Recording Studio MCP is loaded.
 
-When `allows:` names one child type, the noun is that child. `List` with `allows: ["ListItem"]` gets `order_list_item` and `move_list_item`. When `allows:` names more than one type, or is omitted, the noun is the parent. `Folder` with no `allows:` gets `order_folder` and `move_folder`. When two parents would share a tool name, each name gains that parent's token as a prefix. `Alpha` and `Beta` that both allow `Widget` get `order_alpha_widget` and `order_betum_widget`, because the helper singularizes `Beta` to `betum`.
-
-`order_list_item` rejects a missing, foreign, already-trashed, or duplicate id and leaves the order unchanged. A partial list moves the listed children to the front and appends omitted eligible children. `move_list_item` keeps the child under the same parent.
+`order_list` rejects a missing, foreign, already-trashed, or duplicate id and leaves the order unchanged. A partial list moves the listed children to the front and appends omitted eligible children. `move_list` keeps the child under the same parent.
 
 Hosts that load MCP need `recording_studio_mcp` `>= 0.45` and `< 0.46`. The gemspec leaves that gem optional. `McpCopy.register!` returns before it registers tools until the gem is loaded.
 
-`override_openapi` still sets the OpenAPI title and description for one recordable type. It does not rename `order_list_item` or `move_list_item`. A title such as "Reorder press center" stays on that type's OpenAPI operation.
+`override_openapi` still sets the OpenAPI title and description for one recordable type. It does not rename `order_folder` or `move_folder`. A title such as "Reorder press center" stays on that type's OpenAPI operation.
 
 ```ruby
 RecordingStudio::Orderable::Api.override_openapi(
@@ -306,6 +304,12 @@ configuration load errors, and stored recording names stay English.
 1. Install Orderable `0.6.0`. No Orderable migration.
 2. If the host mounts Recording Studio API, list `reorder` and `move_position` on orderable types. Do not add `recording_studio_orderable_position` to writable API fields.
 3. Grant Accessible `:edit` (or `authorization_role`) on the parent, the same as the HTML screens. MCP needs no extra Orderable code.
+
+## Upgrading to 0.12.4
+
+1. Install Orderable `0.12.4`. No Orderable migration.
+2. MCP tool names are the orderable parent's token from `RecordingStudioMcp.tool_name`: `order_<parent>` and `move_<parent>`. A parent that allows one child uses that parent name. `List` allowing `ListItem` is `order_list` and `move_list`. `Folder` allowing only `Page` is `order_folder` and `move_folder`. Hosts that listed the child names on an MCP server switch to these parent names.
+3. Action names, fields, routes, authorization, position writes, and the `reordered` event stay the same. `override_openapi` still does not rename the tools.
 
 ## Upgrading to 0.12.3
 

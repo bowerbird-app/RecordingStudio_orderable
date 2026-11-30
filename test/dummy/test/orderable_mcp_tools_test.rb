@@ -19,30 +19,51 @@ class OrderableMcpToolsTest < ActiveSupport::TestCase
     RecordingStudio::Orderable::Api::OpenapiOverrides.reset!
   end
 
-  test "folder that allows page registers order_page and move_page" do
+  test "folder that allows page registers order_folder and move_folder" do
     RecordingStudio.set_capability_options(:orderable, on: "Folder", allows: [ "Page" ])
     register!
 
-    assert_equal %w[order_page move_page], names_for("Folder")
-    assert_equal RecordingStudioMcp.tool_name("Page", "order"), names_for("Folder").first
-    assert_equal RecordingStudioMcp.tool_name("Page", "move"), names_for("Folder").last
-    assert_tool "order_page", type: "Folder", action: :reorder, title: "Order page"
-    assert_tool "move_page", type: "Folder", action: :move_position, title: "Move page"
+    assert_equal %w[order_folder move_folder], names_for("Folder")
+    assert_equal RecordingStudioMcp.tool_name("Folder", "order"), names_for("Folder").first
+    assert_equal RecordingStudioMcp.tool_name("Folder", "move"), names_for("Folder").last
+    assert_tool "order_folder", type: "Folder", action: :reorder, title: "Order folder"
+    assert_tool "move_folder", type: "Folder", action: :move_position, title: "Move folder"
   end
 
-  test "list that allows list item registers order_list_item and move_list_item" do
+  test "a child tool already named move_page stays on page" do
+    RecordingStudioMcp.register_tool(
+      name: "move_page",
+      type: "Page",
+      action: :move,
+      title: "Move page",
+      description: "Moves this page."
+    )
+    RecordingStudio.set_capability_options(:orderable, on: "Folder", allows: [ "Page" ])
+    register!
+
+    assert_equal %w[order_folder move_folder], names_for("Folder")
+    assert_tool "order_folder", type: "Folder", action: :reorder, title: "Order folder"
+    assert_tool "move_folder", type: "Folder", action: :move_position, title: "Move folder"
+    page_tool = RecordingStudioMcp.configuration.tool("move_page")
+    assert_equal "Page", page_tool.type
+    assert page_tool.target.action?
+    assert_equal :move, page_tool.target.value
+    assert_equal "Move page", page_tool.title
+  end
+
+  test "list that allows list item registers order_list and move_list" do
     enable_orderable("List", allows: [ "ListItem" ])
     register!
 
-    assert_equal %w[order_list_item move_list_item], names_for("List")
-    assert_equal RecordingStudioMcp.tool_name("ListItem", "order"), names_for("List").first
-    assert_equal RecordingStudioMcp.tool_name("ListItem", "move"), names_for("List").last
-    order = RecordingStudioMcp.configuration.tool("order_list_item")
+    assert_equal %w[order_list move_list], names_for("List")
+    assert_equal RecordingStudioMcp.tool_name("List", "order"), names_for("List").first
+    assert_equal RecordingStudioMcp.tool_name("List", "move"), names_for("List").last
+    order = RecordingStudioMcp.configuration.tool("order_list")
     assert_includes order.description, "Listed children move to the front"
     assert_includes order.description, "missing, foreign, already-trashed, or duplicate id is rejected"
     assert_equal "The children are in the new order.", order.output
     assert_equal %w[id ordered_recording_ids], order.input.keys
-    move = RecordingStudioMcp.configuration.tool("move_list_item")
+    move = RecordingStudioMcp.configuration.tool("move_list")
     assert_includes move.description, "direct child this parent allows"
     assert_equal "The child is at the new index.", move.output
     assert_equal %w[id recording_id to_index], move.input.keys
@@ -59,24 +80,24 @@ class OrderableMcpToolsTest < ActiveSupport::TestCase
     assert_equal RecordingStudioMcp.tool_name("Bin", "move"), names_for("Bin").last
   end
 
-  test "a shared child noun is prefixed with the parent" do
+  test "two parents that allow the same child keep their own names" do
     enable_orderable("Alpha", allows: [ "Widget" ])
     enable_orderable("Beta", allows: [ "Widget" ])
     register!
 
-    assert_equal %w[order_alpha_widget move_alpha_widget], names_for("Alpha")
-    assert_equal %w[order_betum_widget move_betum_widget], names_for("Beta")
-    assert_equal prefixed_names("Alpha", "Widget"), names_for("Alpha")
-    assert_equal prefixed_names("Beta", "Widget"), names_for("Beta")
+    assert_equal %w[order_alpha move_alpha], names_for("Alpha")
+    assert_equal %w[order_betum move_betum], names_for("Beta")
+    assert_equal RecordingStudioMcp.tool_name("Alpha", "order"), names_for("Alpha").first
+    assert_equal RecordingStudioMcp.tool_name("Beta", "move"), names_for("Beta").last
   end
 
-  test "a plural allowed type is singularized" do
-    enable_orderable("Binder", allows: [ "Statuses" ])
+  test "a plural parent name is singularized" do
+    enable_orderable("Statuses", allows: [ "Page" ])
     register!
 
-    assert_equal %w[order_status move_status], names_for("Binder")
-    assert_equal RecordingStudioMcp.tool_name("Statuses", "order"), names_for("Binder").first
-    assert_equal RecordingStudioMcp.tool_name("Statuses", "move"), names_for("Binder").last
+    assert_equal %w[order_status move_status], names_for("Statuses")
+    assert_equal RecordingStudioMcp.tool_name("Statuses", "order"), names_for("Statuses").first
+    assert_equal RecordingStudioMcp.tool_name("Statuses", "move"), names_for("Statuses").last
   end
 
   test "a type without orderable registers no tool" do
@@ -99,9 +120,9 @@ class OrderableMcpToolsTest < ActiveSupport::TestCase
       description: "Sets the order of children in this press center."
     )
     register!
-    tool = RecordingStudioMcp.configuration.tool("order_page")
+    tool = RecordingStudioMcp.configuration.tool("order_folder")
 
-    assert_equal "Order page", tool.title
+    assert_equal "Order folder", tool.title
     refute_includes tool.description, "press center"
     refute_equal "Reorder press center", tool.title
   end
@@ -125,12 +146,6 @@ class OrderableMcpToolsTest < ActiveSupport::TestCase
       .select { |tool| tool.type == type }
       .map(&:name)
       .sort_by { |name| name.start_with?("move_") ? 1 : 0 }
-  end
-
-  def prefixed_names(parent, child)
-    parent_token = RecordingStudioMcp.tool_name(parent, "order").delete_prefix("order_")
-    child_token = RecordingStudioMcp.tool_name(child, "order").delete_prefix("order_")
-    %w[order move].map { |verb| "#{verb}_#{parent_token}_#{child_token}" }
   end
 
   def assert_tool(name, type:, action:, title:)

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-11-30
+
+### Fixed
+
+- Orderable MCP tools are named from the orderable parent. `order_<parent>` runs `reorder` and `move_<parent>` runs `move_position`. The noun is that parent's token from `RecordingStudioMcp.tool_name`. A parent that allows one child type keeps the parent name, so registration does not take a tool name that already belongs to the child.
+- Dummy system tests keep going when Chrome rejects Capybara's session reset. Capybara 3.40 calls `Storage.clearDataForOrigin` with origin `*`. Chrome 158 answers that `*` is not a valid URL. The reset then clears cookies with `Network.clearBrowserCookies`.
+
+### Upgrade notes
+
+- Bump to `0.12.4`. No Orderable migration.
+- Hosts that load Recording Studio MCP and listed a child name (`order_list_item`, `move_list_item`) switch to the parent name (`order_list`, `move_list`). `Folder` that allows only `Page` is `order_folder` and `move_folder`.
+- Action names, fields, routes, authorization, position writes, and the `reordered` event are unchanged. `override_openapi` still does not rename the tools.
+
 ## [0.12.3] - 2026-11-24
 
 ### Fixed
@@ -445,7 +458,10 @@ Cloud Agent Builds match Recording Studio Billing v0.9.13. Skills fetch at Build
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.4...HEAD
+[0.12.4]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.3...v0.12.4
+[0.12.3]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.2...v0.12.3
+[0.12.2]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.11.0...v0.11.1
