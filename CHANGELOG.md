@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Orderable MCP tools are named from the orderable parent. `order_<parent>` runs `reorder` and `move_<parent>` runs `move_position`. The noun is that parent's token from `RecordingStudioMcp.tool_name`. A parent that allows one child type keeps the parent name, so registration does not take a tool name that already belongs to the child.
+- Dummy system tests keep going when Chrome rejects Capybara's session reset. Capybara 3.40 calls `Storage.clearDataForOrigin` with origin `*`. Chrome 158 answers that `*` is not a valid URL. The reset then clears cookies with `Network.clearBrowserCookies`.
 
 ### Upgrade notes
 
