@@ -20,6 +20,32 @@ class OrderRefreshTest < ApplicationSystemTestCase
     before = page_names
     click_button "Reorder in modal"
     assert_selector "#reorder-pages-modal [data-flat-pack--table-sortable-target='row']", count: before.length
+    assert_equal true, page.evaluate_script(<<~JS)
+      document.querySelector("#reorder-pages-modal").parentElement === document.body
+    JS
+
+    page.execute_script(<<~JS)
+      sessionStorage.setItem("orderRefreshVisits", "0")
+      document.addEventListener("turbo:before-visit", () => {
+        const visits = Number(sessionStorage.getItem("orderRefreshVisits") || "0")
+        sessionStorage.setItem("orderRefreshVisits", String(visits + 1))
+      })
+      const otherModal = document.createElement("div")
+      otherModal.id = "other-reorder-modal"
+      const otherTable = document.createElement("div")
+      otherModal.appendChild(otherTable)
+      document.body.appendChild(otherModal)
+      otherTable.dispatchEvent(new CustomEvent("flat-pack--table-sortable:saved", { bubbles: true }))
+    JS
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 0.4
+    loop do
+      visits = page.evaluate_script('Number(sessionStorage.getItem("orderRefreshVisits") || "0")')
+      assert_equal 0, visits
+      break if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.05
+    end
+    assert_equal before, page_names
 
     result = page.evaluate_async_script(<<~JS)
       const done = arguments[arguments.length - 1]
@@ -34,6 +60,14 @@ class OrderRefreshTest < ApplicationSystemTestCase
 
     assert_equal "saved", result
     assert_equal before.reverse, names_after_refresh(before.reverse)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 0.4
+    loop do
+      visits = page.evaluate_script('Number(sessionStorage.getItem("orderRefreshVisits") || "0")')
+      assert_equal 1, visits
+      break if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.05
+    end
   end
 
   private

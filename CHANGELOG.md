@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bump to `0.13.0`. No Orderable migration. Host floors in the gemspec are unchanged.
 - This repository's development and dummy pins moved. Hosts keep the existing gemspec floors.
+- FlatPack 0.5 moves `#reorder-pages-modal` to `document.body`. A host listening for `flat-pack--table-sortable:saved` on a parent element misses the event and must listen on `window` instead.
 
 ## [0.12.4] - 2026-11-30
 

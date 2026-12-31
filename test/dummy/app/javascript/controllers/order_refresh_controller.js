@@ -12,7 +12,9 @@ export default class extends Controller {
     window.removeEventListener("flat-pack--table-sortable:saved", this.refresh)
   }
 
-  refresh() {
+  refresh(event) {
+    if (!event.target?.closest?.("#reorder-pages-modal")) return
+
     if (window.Turbo) {
       window.Turbo.visit(window.location.href, { action: "replace" })
     } else {

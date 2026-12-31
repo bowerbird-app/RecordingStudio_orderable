@@ -204,8 +204,17 @@ class RecordingStudioOrderableTest < Minitest::Test
 
     assert_includes dummy_home, "reorder_url: reorder_pages_path"
     assert_includes dummy_home, "justify: :between"
+    refresh_controller = File.read(
+      File.expand_path("dummy/app/javascript/controllers/order_refresh_controller.js", __dir__)
+    )
+    readme = File.read(File.expand_path("../README.md", __dir__))
+
     assert_includes dummy_home, "order-refresh"
-    assert_includes dummy_home, "flat-pack--table-sortable:saved->order-refresh#refresh"
+    assert_includes refresh_controller, 'window.addEventListener("flat-pack--table-sortable:saved"'
+    assert_includes refresh_controller, 'window.removeEventListener("flat-pack--table-sortable:saved"'
+    assert_includes refresh_controller, "#reorder-pages-modal"
+    assert_includes readme, "FlatPack 0.5 moves `#reorder-pages-modal` to `document.body`"
+    assert_includes readme, "must listen on `window` instead"
     assert_includes dummy_home, "id: \"order-demo-table\""
     assert_includes dummy_home, "FlatPack::Shared::IconComponent.new(name: \"bars-3\""
     refute_includes dummy_home, "icon_only"
