@@ -43,7 +43,17 @@ jobs:
         BUNDLE_GITHUB__COM: x-access-token:${{ secrets.BOWERBIRD_ORG_CI_TOKEN }}
     
     - name: Install dummy app dependencies
-      run: bundle install
+      run: |
+        for attempt in 1 2 3; do
+          if bundle install; then
+            exit 0
+          fi
+          if [ "$attempt" -eq 3 ]; then
+            exit 1
+          fi
+          echo "bundle install failed (attempt ${attempt}); retrying"
+          sleep 5
+        done
       env:
         BUNDLE_GEMFILE: test/dummy/Gemfile
         BUNDLE_PATH: ${{ github.workspace }}/vendor/bundle

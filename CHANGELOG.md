@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The dummy API initializer sets `root_type` to `Workspace` and drops `api_management_authorization_required`. Dummy schema includes the OAuth tables that OAuth `0.30` migrates. The dummy reorder refresh listens on `window` because Flatpack `0.5` moves the modal to `document.body`.
 - Runtime gemspec floors stay Recording Studio `>= 7.0`, `< 8.0`, Accessible `>= 0.44.0`, `< 1.0`, Flatpack `>= 0.1.315`, and Rails `~> 8.1.0`. Product behavior is unchanged.
 - Security: lockfile-only dependency updates (action_text-trix 2.1.21, addressable 2.10.0, bootsnap 1.27.1, crass 1.0.10, nokogiri 1.20.0, puma 8.2.1, rack 3.2.9, rdoc 8.2.0, rubyzip 3.10.2, simplecov 1.3.3, websocket-driver 0.9.2, websocket-extensions 0.3.0). Dummy `simplecov` pin loosened from `~> 0.22` to `~> 1.3` so 1.3.3 can install.
+- CI retries the dummy `bundle install` up to three times when a git checkout of a Recording Studio gem fails.
 
 ### Upgrade notes
 
