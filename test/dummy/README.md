@@ -9,7 +9,7 @@ This Rails app exists to validate Recording Studio Orderable inside a realistic 
 - Accessible grants on Workspace; home loads that workspace through Accessible
 - Workspace, project, folder, and page examples
 - Explicit orderable opt-in on `Folder` only, limited to `Page` children
-- Sibling reorder on the home page through Flatpack buttons and a drag-and-drop modal
+- Sibling reorder on the home page through Flatpack buttons and a drag-and-drop modal. FlatPack 0.5 moves `#reorder-pages-modal` to `document.body`, so refresh listens on `window` and only for that modal.
 - Events page for `log_event!` reorder history
 - Recording Studio core default layout, not a sidebar shell
 - Recording Studio API at `/recording_studio_api` for `reorder` and `move_position`

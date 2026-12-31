@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
+### Changed
+
+- Development and dummy Gemfiles pin Recording Studio `v7.17.0` (`~> 7.17`), Accessible `v0.71.0`, Metrics `v0.12.0`, Trashable `v1.3.4`, Admin `v2.34.1`, API `v1.33.0`, Icons `v0.6.0`, Logs `v0.9.0`, Moveable `v6.1.1`, and Flatpack `v0.5.42` (`~> 0.5`).
+- The dummy Gemfile also pins Attachable `v0.49.2`, Cache `v0.11.0`, Site Settings `v0.7.1`, OAuth `v0.30.0`, and MCP `v0.58.0` (`~> 0.58`). The previous MCP range `>= 0.45`, `< 0.46` is gone.
+- The dummy API initializer sets `root_type` to `Workspace` and drops `api_management_authorization_required`. Dummy schema includes the OAuth tables that OAuth `0.30` migrates. The dummy reorder refresh listens on `window` because Flatpack `0.5` moves the modal to `document.body`.
+- Runtime gemspec floors stay Recording Studio `>= 7.0`, `< 8.0`, Accessible `>= 0.44.0`, `< 1.0`, Flatpack `>= 0.1.315`, and Rails `~> 8.1.0`. Product behavior is unchanged.
+- Security: lockfile-only dependency updates (action_text-trix 2.1.21, addressable 2.10.0, bootsnap 1.27.1, crass 1.0.10, nokogiri 1.20.0, puma 8.2.1, rack 3.2.9, rdoc 8.2.0, rubyzip 3.10.2, simplecov 1.3.3, websocket-driver 0.9.2, websocket-extensions 0.3.0). Dummy `simplecov` pin loosened from `~> 0.22` to `~> 1.3` so 1.3.3 can install.
+- CI retries the dummy `bundle install` up to three times when a git checkout of a Recording Studio gem fails.
+
+### Upgrade notes
+
+- Bump to `0.13.0`. No Orderable migration. Host floors in the gemspec are unchanged.
+- This repository's development and dummy pins moved. Hosts keep the existing gemspec floors.
+- FlatPack 0.5 moves `#reorder-pages-modal` to `document.body`. A host listening for `flat-pack--table-sortable:saved` on a parent element misses the event and must listen on `window` instead.
+
 ## [0.12.4] - 2026-11-30
 
 ### Fixed
@@ -458,7 +475,8 @@ Cloud Agent Builds match Recording Studio Billing v0.9.13. Skills fetch at Build
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.4...v0.13.0
 [0.12.4]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/bowerbird-app/RecordingStudio_orderable/compare/v0.12.1...v0.12.2
