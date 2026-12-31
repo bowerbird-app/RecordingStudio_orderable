@@ -208,7 +208,7 @@ The noun is the orderable parent's token from `RecordingStudioMcp.tool_name`. Th
 
 `order_list` rejects a missing, foreign, already-trashed, or duplicate id and leaves the order unchanged. A partial list moves the listed children to the front and appends omitted eligible children. `move_list` keeps the child under the same parent.
 
-Hosts that load MCP need `recording_studio_mcp` `>= 0.45` and `< 0.46`. The gemspec leaves that gem optional. `McpCopy.register!` returns before it registers tools until the gem is loaded.
+This dummy pins Recording Studio MCP `0.58.0`. The gemspec leaves that gem optional. `McpCopy.register!` returns before it registers tools until the gem is loaded.
 
 `override_openapi` still sets the OpenAPI title and description for one recordable type. It does not rename `order_folder` or `move_folder`. A title such as "Reorder press center" stays on that type's OpenAPI operation.
 
@@ -305,6 +305,12 @@ configuration load errors, and stored recording names stay English.
 2. If the host mounts Recording Studio API, list `reorder` and `move_position` on orderable types. Do not add `recording_studio_orderable_position` to writable API fields.
 3. Grant Accessible `:edit` (or `authorization_role`) on the parent, the same as the HTML screens. MCP needs no extra Orderable code.
 
+## Upgrading to 0.13.0
+
+1. Install Orderable `0.13.0`. No Orderable migration. Gemspec floors stay Recording Studio `>= 7.0`, `< 8.0`, Accessible `>= 0.44.0`, `< 1.0`, and Flatpack `>= 0.1.315`.
+2. This repository's development and dummy pins moved to Recording Studio `v7.17.0` and Flatpack `v0.5.42`. Hosts keep the existing floors.
+3. Action names, fields, routes, authorization, position writes, and the `reordered` event stay the same.
+
 ## Upgrading to 0.12.4
 
 1. Install Orderable `0.12.4`. No Orderable migration.
@@ -383,7 +389,7 @@ configuration load errors, and stored recording names stay English.
 
 ## Dummy app
 
-`test/dummy` is a host that proves the gem. The root Gemfile and the dummy Gemfile pin Recording Studio tag `v7.8.0` (`~> 7.8`), Accessible tag `v0.56.0`, Trashable tag `v1.2.3`, Metrics tag `v0.10.0`, Flatpack tag `v0.2.0` (`~> 0.2`), Logs tag `v0.8.2`, Moveable tag `v6.0.3`, Icons tag `v0.5.0`, and Admin tag `v2.19.1`. The root Gemfile pins Recording Studio API tag `v1.19.0`. The dummy Gemfile pins API tag `v1.21.3` and Recording Studio MCP tag `v0.45.2` (`>= 0.45`, `< 0.46`). MCP 0.45.2 also needs OAuth tag `v0.26.0`, Cache tag `v0.8.0`, Site Settings tag `v0.7.0`, and Attachable tag `v0.34.0` in that Gemfile. The gemspec does not depend on `recording_studio_mcp`. Those pins are for this repository. Hosts still need Recording Studio 7.0 or newer and below 8, Accessible 0.44.0 or newer and below 1.0, and Flatpack 0.1.315 or newer. Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations if they have not. This dummy does not copy them. `view_component` stays at 4.19.0. Trashable `1.2.3` registers the trash filter, so the dummy does not. Dummy Workspace enables `:accessible` and `:api_access_point`. The seeded admin owns that workspace. Home loads the workspace through Accessible, not `Workspace.first`. Seeds create that root with `create_root_recording!`. The dummy `authorize_write` callback allows a write when an actor is present. The dummy `config/recording_studio_api.yml` is `shared: {}` so API 1.21 can boot, and the dummy copies API migration `20261117000024` so new API clients can store `owner`. The dummy lists `RecordingStudioAttachable::Attachment` and `RecordingStudioSiteSettings::SiteSetting` in `config.recordable_types` because those engines declare recordables. Hosts moving to Flatpack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy already dropped that pin.
+`test/dummy` is a host that proves the gem. The root Gemfile and the dummy Gemfile pin Recording Studio tag `v7.17.0` (`~> 7.17`), Accessible tag `v0.71.0`, Trashable tag `v1.3.4`, Metrics tag `v0.12.0`, Flatpack tag `v0.5.42` (`~> 0.5`), Logs tag `v0.9.0`, Moveable tag `v6.1.1`, Icons tag `v0.6.0`, Admin tag `v2.34.1`, and Recording Studio API tag `v1.33.0`. The dummy Gemfile also pins Recording Studio MCP tag `v0.58.0` (`~> 0.58`), OAuth tag `v0.30.0`, Cache tag `v0.11.0`, Site Settings tag `v0.7.1`, and Attachable tag `v0.49.2`. The gemspec does not depend on `recording_studio_mcp`. Those pins are for this repository. Hosts still need Recording Studio 7.0 or newer and below 8, Accessible 0.44.0 or newer and below 1.0, and Flatpack 0.1.315 or newer. Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations if they have not. This dummy does not copy them. `view_component` stays at 4.19.0. Trashable `1.3.4` registers the trash filter, so the dummy does not. Dummy Workspace enables `:accessible` and `:api_access_point`. The seeded admin owns that workspace. Home loads the workspace through Accessible, not `Workspace.first`. Seeds create that root with `create_root_recording!`. The dummy `authorize_write` callback allows a write when an actor is present. The dummy `config/recording_studio_api.yml` is `shared: {}` so API 1.33 can boot, and the dummy copies API migration `20261117000024` so new API clients can store `owner`. The dummy lists `RecordingStudioAttachable::Attachment` and `RecordingStudioSiteSettings::SiteSetting` in `config.recordable_types` because those engines declare recordables. Hosts moving to Flatpack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy already dropped that pin.
 
 Orderable's `config.layout` stays nil, so signed-in pages use `RecordingStudio.configuration.layout` and then the default layout. Sign-in uses the application layout. Flatpack stylesheets load before the Tailwind sheet. The home page lists sibling positions and reorders those pages by dragging rows in a modal. The modal table posts FlatPack's reorder payload to the dummy reorder path. Each item id is the recording id string.
 

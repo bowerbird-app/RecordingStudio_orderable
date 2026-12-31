@@ -40,41 +40,38 @@ class RecordingStudioOrderableTest < Minitest::Test
     logs = Gem.loaded_specs.fetch("recording_studio_logs")
     moveable = Gem.loaded_specs.fetch("recording_studio_moveable")
 
-    assert_equal Gem::Version.new("7.8.0"), spec.version
-    assert_equal Gem::Version.new("0.56.0"), accessible.version
-    assert_equal Gem::Version.new("1.2.3"), trashable.version
-    assert_equal Gem::Version.new("0.10.0"), metrics.version
-    assert_equal Gem::Version.new("2.19.1"), admin.version
-    assert_equal Gem::Version.new("1.19.0"), api.version
-    assert_equal Gem::Version.new("0.5.0"), icons.version
-    assert_equal Gem::Version.new("0.8.2"), logs.version
-    assert_equal Gem::Version.new("6.0.3"), moveable.version
-    assert_equal Gem::Version.new("0.2.0"), flat_pack.version
+    assert_equal Gem::Version.new("7.17.0"), spec.version
+    assert_equal Gem::Version.new("0.71.0"), accessible.version
+    assert_equal Gem::Version.new("1.3.4"), trashable.version
+    assert_equal Gem::Version.new("0.12.0"), metrics.version
+    assert_equal Gem::Version.new("2.34.1"), admin.version
+    assert_equal Gem::Version.new("1.33.0"), api.version
+    assert_equal Gem::Version.new("0.6.0"), icons.version
+    assert_equal Gem::Version.new("0.9.0"), logs.version
+    assert_equal Gem::Version.new("6.1.1"), moveable.version
+    assert_equal Gem::Version.new("0.5.42"), flat_pack.version
     assert_equal Gem::Version.new("4.19.0"), view_component.version
 
-    {
-      "Gemfile" => ["v1.19.0", "~> 1.19"],
-      "test/dummy/Gemfile" => ["v1.21.3", "~> 1.21"]
-    }.each do |relative, (api_tag, api_requirement)|
+    %w[Gemfile test/dummy/Gemfile].each do |relative|
       gemfile = File.read(File.expand_path("../#{relative}", __dir__))
       assert_includes gemfile,
-                      %(gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0")
+                      %(gem "recording_studio", "~> 7.17", github: "bowerbird-app/RecordingStudio", tag: "v7.17.0")
       [
-        ["recording_studio_accessible", "RecordingStudio_accessible", "v0.56.0", "~> 0.56"],
-        ["recording_studio_metrics", "RecordingStudio_metrics", "v0.10.0", "~> 0.10"],
-        ["recording_studio_trashable", "RecordingStudio_trashable", "v1.2.3", "~> 1.2"],
-        ["recording_studio_api", "RecordingStudio_api", api_tag, api_requirement],
-        ["recording_studio_admin", "RecordingStudio_admin", "v2.19.1", "~> 2.19"],
-        ["recording_studio_icons", "RecordingStudio_icons", "v0.5.0", "~> 0.5"],
-        ["recording_studio_logs", "RecordingStudio_logs", "v0.8.2", "~> 0.8"],
-        ["recording_studio_moveable", "RecordingStudio_moveable", "v6.0.3", "~> 6.0"]
+        ["recording_studio_accessible", "RecordingStudio_accessible", "v0.71.0", "~> 0.71"],
+        ["recording_studio_metrics", "RecordingStudio_metrics", "v0.12.0", "~> 0.12"],
+        ["recording_studio_trashable", "RecordingStudio_trashable", "v1.3.4", "~> 1.3"],
+        ["recording_studio_api", "RecordingStudio_api", "v1.33.0", "~> 1.33"],
+        ["recording_studio_admin", "RecordingStudio_admin", "v2.34.1", "~> 2.34"],
+        ["recording_studio_icons", "RecordingStudio_icons", "v0.6.0", "~> 0.6"],
+        ["recording_studio_logs", "RecordingStudio_logs", "v0.9.0", "~> 0.9"],
+        ["recording_studio_moveable", "RecordingStudio_moveable", "v6.1.1", "~> 6.1"]
       ].each do |gem_name, repo, tag, requirement|
         pin = github_pin(gem_name, repo, tag)
         assert_includes pin, %("#{requirement}")
         assert_includes gemfile, pin
         refute_includes gemfile, pin.sub(%(, "#{requirement}"), "")
       end
-      assert_includes gemfile, %(gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0")
+      assert_includes gemfile, %(gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.42")
       refute_includes gemfile, "1fcbafe94f8eb118f0a22182f63f5110fcc97a56"
       refute_includes gemfile, 'tag: "v6.14.0"'
       refute_includes gemfile, 'tag: "v6.3.0"'
@@ -92,13 +89,13 @@ class RecordingStudioOrderableTest < Minitest::Test
       recording_studio_oauth
       recording_studio_mcp
     ].each { |name| refute_includes root_gemfile, name }
-    assert_includes dummy_gemfile, github_pin("recording_studio_attachable", "RecordingStudio_attachable", "v0.34.0")
-    assert_includes dummy_gemfile, github_pin("recording_studio_cache", "RecordingStudio_cache", "v0.8.0")
+    assert_includes dummy_gemfile, github_pin("recording_studio_attachable", "RecordingStudio_attachable", "v0.49.2")
+    assert_includes dummy_gemfile, github_pin("recording_studio_cache", "RecordingStudio_cache", "v0.11.0")
     assert_includes dummy_gemfile,
-                    github_pin("recording_studio_site_settings", "RecordingStudio_site_settings", "v0.7.0")
-    assert_includes dummy_gemfile, github_pin("recording_studio_oauth", "RecordingStudio_Oauth", "v0.26.0")
-    assert_includes dummy_gemfile, 'gem "recording_studio_mcp", ">= 0.45", "< 0.46"'
-    assert_includes dummy_gemfile, 'github: "bowerbird-app/RecordingStudio_MCP", tag: "v0.45.2"'
+                    github_pin("recording_studio_site_settings", "RecordingStudio_site_settings", "v0.7.1")
+    assert_includes dummy_gemfile, github_pin("recording_studio_oauth", "RecordingStudio_Oauth", "v0.30.0")
+    assert_includes dummy_gemfile, github_pin("recording_studio_mcp", "RecordingStudio_MCP", "v0.58.0")
+    refute_includes dummy_gemfile, '">= 0.45", "< 0.46"'
     refute_includes gemspec, 'add_dependency "recording_studio_mcp"'
 
     readme = File.read(File.expand_path("../README.md", __dir__))
